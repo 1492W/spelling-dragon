@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spelling Dragon — Pordee's Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #f4ead5;
+  --parchment-dim: #c9b88e;
+  --oxblood: #722f37;
+  --oxblood-deep: #4a1c22;
+  --gold: #c9a961;
+  --gold-bright: #f4d76e;
+  --midnight: #0a0a14;
+  --ink: #1a0d0d;
+  --ember: #d6532e;
+  --frost: #5b9fbb;
+  --shadow: rgba(10, 10, 20, 0.7);
+
+  --dragon: #d6532e;
+  --dragon-glow: rgba(214, 83, 46, 0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'IM Fell English', Georgia, serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, #2a1518 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, #1a0a14 0%, transparent 60%),
+    #050509;
+  color: var(--parchment);
+  min-height: 100vh;
+  position: relative;
+  letter-spacing: 0.01em;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+#app {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  padding: 28px 22px 36px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  animation: fadeIn 0.5s ease-out;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ ORNAMENTS ============ */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--gold);
+  margin: 12px 0;
+}
+.ornament .line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+  max-width: 140px;
+}
+.ornament .glyph {
+  font-size: 18px;
+  opacity: 0.85;
+}
+
+/* ============ TITLE SCREEN ============ */
+.title {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  font-size: clamp(2.2rem, 7vw, 3.6rem);
+  text-align: center;
+  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 50%, #8a6f30 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 40px rgba(201, 169, 97, 0.3);
+  margin-top: 12px;
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5));
+}
+
+.subtitle {
+  text-align: center;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--parchment-dim);
+  margin: 6px 0 24px;
+  letter-spacing: 0.06em;
+}
+
+.stats-banner {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 auto 28px;
+  padding: 14px 12px;
+  border: 1px solid rgba(201, 169, 97, 0.3);
+  background: linear-gradient(180deg, rgba(74, 28, 34, 0.4), rgba(10, 10, 20, 0.6));
+  border-radius: 2px;
+  width: 100%;
+  max-width: 520px;
+  position: relative;
+}
+.stats-banner::before, .stats-banner::after {
+  content: '❦';
+  position: absolute;
+  color: var(--gold);
+  font-size: 14px;
+  top: -10px;
+  background: #050509;
+  padding: 0 8px;
+}
+.stats-banner::before { left: 12px; }
+.stats-banner::after { right: 12px; }
+
+.stat-cell {
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--parchment-dim);
+}
+.stat-cell em {
+  display: block;
+  font-style: normal;
+  font-size: 1.6rem;
+  color: var(--gold-bright);
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.setting-group {
+  margin: 12px 0;
+}
+.setting-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+.setting-label::before, .setting-label::after {
+  content: '';
+  flex: 1;
+  max-width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.toggle-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.toggle-btn {
+  font-family: 'IM Fell English', serif;
+  font-size: 1rem;
+  padding: 10px 18px;
+  background: rgba(74, 28, 34, 0.3);
+  color: var(--parchment-dim);
+  border: 1px solid rgba(201, 169, 97, 0.3);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+}
+.toggle-btn:hover {
+  background: rgba(114, 47, 55, 0.5);
+  color: var(--parchment);
+  border-color: var(--gold);
+}
+.toggle-btn.active {
+  background: linear-gradient(180deg, var(--oxblood), var(--oxblood-deep));
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(201, 169, 97, 0.25), inset 0 0 10px rgba(0,0,0,0.4);
+}
+
+.begin-btn {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  padding: 18px 32px;
+  margin: 32px auto 12px;
+  display: block;
+  background:
+    radial-gradient(ellipse at center, var(--ember) 0%, var(--oxblood) 60%, var(--oxblood-deep) 100%);
+  color: var(--parchment);
+  border: 2px solid var(--gold);
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+  box-shadow:
+    0 0 30px rgba(214, 83, 46, 0.3),
+    inset 0 0 20px rgba(0,0,0,0.3);
+  transition: all 0.3s;
+  position: relative;
+  border-radius: 2px;
+  min-width: 240px;
+}
+.begin-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 40px rgba(214, 83, 46, 0.5),
+    inset 0 0 20px rgba(0,0,0,0.3);
+}
+.begin-btn:active { transform: translateY(0); }
+
+.secondary-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.lair-btn, .reset-btn {
+  font-family: 'IM Fell English', serif;
+  background: transparent;
+  color: var(--parchment-dim);
+  border: 1px dashed rgba(201, 169, 97, 0.4);
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.lair-btn:hover { color: var(--frost); border-color: var(--frost); }
+.reset-btn:hover { color: var(--ember); border-color: var(--ember); }
+.lair-btn .badge {
+  background: var(--oxblood);
+  color: var(--gold-bright);
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  margin-left: 6px;
+}
+
+/* ============ BATTLE SCREEN ============ */
+.battle-screen { padding: 16px 16px 24px; gap: 16px; }
+
+.battle-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.dragon-art {
+  font-size: clamp(64px, 14vw, 96px);
+  filter: drop-shadow(0 0 24px var(--dragon-glow)) drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+  animation: hover 3.4s ease-in-out infinite;
+  margin-bottom: 8px;
+  user-select: none;
+}
+@keyframes hover {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+.dragon-art.hit { animation: hit 0.4s; }
+@keyframes hit {
+  0%, 100% { transform: translate(0,0); }
+  20% { transform: translate(-8px, -4px) rotate(-6deg); filter: drop-shadow(0 0 30px #ff4444); }
+  60% { transform: translate(8px, 4px) rotate(6deg); }
+}
+
+.dragon-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.6rem;
+  color: var(--dragon);
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px var(--dragon-glow);
+  text-align: center;
+}
+.dragon-tier {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--parchment-dim);
+  margin-top: 2px;
+}
+
+.hp-bar {
+  width: 100%;
+  max-width: 380px;
+  height: 14px;
+  background: var(--midnight);
+  border: 1px solid rgba(201, 169, 97, 0.5);
+  margin-top: 10px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.hp-fill {
+  height: 100%;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+.hp-fill.dragon-hp-fill {
+  background: linear-gradient(90deg, var(--oxblood-deep), var(--dragon));
+  box-shadow: 0 0 12px var(--dragon-glow);
+}
+.hp-fill.player-hp-fill {
+  background: linear-gradient(90deg, #2d5a3d, #5fb37a);
+  box-shadow: 0 0 8px rgba(95, 179, 122, 0.4);
+}
+.hp-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.15), transparent 40%);
+  pointer-events: none;
+}
+
+/* ============ CHALLENGE AREA ============ */
+.challenge-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 4px;
+  background:
+    linear-gradient(180deg, rgba(244, 234, 213, 0.04), rgba(244, 234, 213, 0.01)),
+    radial-gradient(ellipse at center, rgba(214, 83, 46, 0.06), transparent 70%);
+  border: 1px solid rgba(201, 169, 97, 0.2);
+  border-radius: 2px;
+  position: relative;
+  min-height: 280px;
+}
+.challenge-area::before, .challenge-area::after {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--gold);
+  opacity: 0.6;
+}
+.challenge-area::before { top: 6px; left: 6px; border-right: none; border-bottom: none; }
+.challenge-area::after { bottom: 6px; right: 6px; border-left: none; border-top: none; }
+
+.mode-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  margin-bottom: 16px;
+  padding: 4px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 100px;
+}
+
+.challenge-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+/* Listen mode */
+.speak-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  padding: 22px 36px;
+  background: linear-gradient(180deg, rgba(91, 159, 187, 0.2), rgba(91, 159, 187, 0.05));
+  color: var(--frost);
+  border: 2px solid var(--frost);
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: all 0.2s;
+  box-shadow: 0 0 24px rgba(91, 159, 187, 0.15);
+}
+.speak-btn:hover {
+  background: linear-gradient(180deg, rgba(91, 159, 187, 0.3), rgba(91, 159, 187, 0.1));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 32px rgba(91, 159, 187, 0.3);
+}
+.speak-btn .icon { font-size: 1.4em; margin-right: 8px; }
+
+/* Unscramble mode */
+.scramble-letters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-family: 'Special Elite', monospace;
+}
+.scramble-letter {
+  display: inline-block;
+  width: 44px;
+  height: 52px;
+  line-height: 52px;
+  text-align: center;
+  font-size: 1.6rem;
+  background: var(--midnight);
+  border: 1px solid var(--gold);
+  color: var(--parchment);
+  text-transform: uppercase;
+  box-shadow: inset 0 0 8px rgba(201, 169, 97, 0.15);
+  border-radius: 2px;
+  letter-spacing: 0;
+}
+
+/* Fill missing */
+.fill-word {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-family: 'Special Elite', monospace;
+}
+.fill-letter {
+  display: inline-block;
+  width: 38px;
+  height: 50px;
+  line-height: 50px;
+  text-align: center;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--gold);
+  color: var(--parchment);
+}
+.fill-letter.blank {
+  color: var(--ember);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hint {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--parchment-dim);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.challenge-meta {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--parchment-dim);
+  opacity: 0.7;
+  margin-top: 4px;
+}
+.challenge-meta.lair { color: var(--frost); opacity: 1; }
+.challenge-meta.lair::before { content: '🔒 '; }
+
+/* ============ INPUT AREA ============ */
+.input-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.answer-input {
+  flex: 1;
+  font-family: 'Special Elite', monospace;
+  font-size: 1.4rem;
+  padding: 14px 16px;
+  background: var(--midnight);
+  color: var(--gold-bright);
+  border: 2px solid var(--gold);
+  outline: none;
+  text-align: center;
+  letter-spacing: 0.15em;
+  text-transform: lowercase;
+  border-radius: 2px;
+  box-shadow: inset 0 0 16px rgba(0,0,0,0.6);
+  caret-color: var(--ember);
+}
+.answer-input:focus {
+  border-color: var(--ember);
+  box-shadow: inset 0 0 16px rgba(0,0,0,0.6), 0 0 24px var(--dragon-glow);
+}
+.answer-input.correct {
+  border-color: #5fb37a;
+  color: #5fb37a;
+  box-shadow: 0 0 32px rgba(95, 179, 122, 0.6);
+}
+.answer-input.wrong {
+  border-color: #ff4444;
+  color: #ff7777;
+  animation: shake 0.5s;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.cast-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 14px 24px;
+  background: linear-gradient(180deg, var(--oxblood), var(--oxblood-deep));
+  color: var(--gold-bright);
+  border: 2px solid var(--gold);
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.cast-btn:hover {
+  background: linear-gradient(180deg, var(--ember), var(--oxblood));
+}
+.cast-btn:active { transform: scale(0.97); }
+
+/* ============ FOOTER ============ */
+.battle-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.combo {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.1rem;
+  color: var(--gold-bright);
+  text-shadow: 0 0 12px rgba(244, 215, 110, 0.4);
+  letter-spacing: 0.05em;
+}
+.combo.zero { color: var(--parchment-dim); text-shadow: none; }
+.combo em {
+  font-style: normal;
+  font-size: 1.5em;
+  font-weight: 900;
+  color: var(--ember);
+  text-shadow: 0 0 16px var(--dragon-glow);
+}
+.combo.big em { color: #f4d76e; text-shadow: 0 0 24px var(--gold-bright); }
+
+.battle-controls {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+.flee-btn {
+  background: transparent;
+  border: 1px dashed rgba(201, 169, 97, 0.3);
+  color: var(--parchment-dim);
+  padding: 6px 14px;
+  font-family: 'IM Fell English', serif;
+  cursor: pointer;
+  border-radius: 2px;
+  font-size: 0.9rem;
+}
+.flee-btn:hover { color: var(--ember); border-color: var(--ember); }
+
+.dragon-counter {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--parchment-dim);
+  text-transform: uppercase;
+  align-self: center;
+}
+
+/* ============ FEEDBACK FLASH ============ */
+.flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+}
+.flash.fire {
+  background: radial-gradient(ellipse at center, rgba(244, 215, 110, 0.4), rgba(214, 83, 46, 0.2) 40%, transparent 70%);
+  animation: flashFade 0.6s ease-out;
+}
+.flash.dark {
+  background: radial-gradient(ellipse at center, rgba(255, 68, 68, 0.3), transparent 60%);
+  animation: flashFade 0.5s ease-out;
+}
+@keyframes flashFade {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.damage-popup {
+  position: fixed;
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  font-size: 2rem;
+  color: var(--gold-bright);
+  text-shadow: 0 0 16px var(--dragon-glow), 0 2px 4px rgba(0,0,0,0.7);
+  pointer-events: none;
+  z-index: 200;
+  animation: floatUp 1.2s ease-out forwards;
+}
+.damage-popup.crit { color: #ff8844; font-size: 2.6rem; }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -10px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -80px) scale(1); }
+}
+
+/* ============ MODAL OVERLAYS ============ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 9, 0.85);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 20px;
+  animation: fadeIn 0.3s;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: linear-gradient(180deg, rgba(74, 28, 34, 0.4), rgba(10, 10, 20, 0.85));
+  border: 2px solid var(--gold);
+  padding: 32px 24px;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  border-radius: 2px;
+  animation: modalIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes modalIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  font-size: 1.8rem;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+}
+.modal-body {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--parchment);
+  margin-bottom: 22px;
+}
+.modal-body em {
+  font-style: italic;
+  color: var(--gold-bright);
+}
+.modal-body strong {
+  color: var(--ember);
+  font-weight: normal;
+  font-style: italic;
+}
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.modal-btn {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 12px 24px;
+  background: linear-gradient(180deg, var(--oxblood), var(--oxblood-deep));
+  color: var(--gold-bright);
+  border: 1px solid var(--gold);
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+.modal-btn.ghost {
+  background: transparent;
+  border: 1px dashed rgba(201, 169, 97, 0.4);
+  color: var(--parchment-dim);
+}
+.modal-btn:hover { transform: translateY(-1px); }
+
+/* ============ LAIR SCREEN ============ */
+.lair-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.lair-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: rgba(91, 159, 187, 0.08);
+  border: 1px solid rgba(91, 159, 187, 0.3);
+  font-family: 'Special Elite', monospace;
+  font-size: 1.05rem;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+  border-radius: 2px;
+}
+.lair-item .progress {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  color: var(--frost);
+}
+.lair-empty {
+  text-align: center;
+  font-style: italic;
+  color: var(--parchment-dim);
+  padding: 32px 16px;
+}
+
+@media (max-width: 480px) {
+  .toggle-btn { padding: 9px 12px; font-size: 0.92rem; }
+  .scramble-letter { width: 38px; height: 46px; line-height: 46px; font-size: 1.4rem; }
+  .fill-letter { width: 32px; height: 44px; line-height: 44px; font-size: 1.3rem; }
+  .answer-input { font-size: 1.2rem; padding: 12px; }
+  .input-row { flex-direction: column; }
+  .cast-btn { width: 100%; }
+  .stat-cell em { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ============ TITLE SCREEN ============ -->
+<section class="screen" id="screen-title">
+  <div class="ornament">
+    <div class="line"></div>
+    <span class="glyph">❦ ✦ ❦</span>
+    <div class="line"></div>
+  </div>
+
+  <h1 class="title">Spelling Dragon</h1>
+  <p class="subtitle">— Pordee's Quest —</p>
+
+  <div class="stats-banner">
+    <div class="stat-cell">Dragons<em id="stat-dragons">0</em></div>
+    <div class="stat-cell">Words<em id="stat-words">0</em></div>
+    <div class="stat-cell">Best Combo<em id="stat-combo">0</em></div>
+  </div>
+
+  <div class="setting-group">
+    <div class="setting-label">— Voice of the Spell —</div>
+    <div class="toggle-row" id="toggle-accent">
+      <button class="toggle-btn" data-accent="US">US English</button>
+      <button class="toggle-btn" data-accent="UK">UK English</button>
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <div class="setting-label">— Path of Trial —</div>
+    <div class="toggle-row" id="toggle-difficulty">
+      <button class="toggle-btn" data-diff="easy">Apprentice</button>
+      <button class="toggle-btn" data-diff="medium">Adept</button>
+      <button class="toggle-btn" data-diff="hard">Master</button>
+      <button class="toggle-btn" data-diff="mixed">Mixed</button>
+    </div>
+  </div>
+
+  <button class="begin-btn" id="btn-begin">Begin Quest</button>
+
+  <div class="ornament">
+    <div class="line"></div>
+    <span class="glyph">⚜</span>
+    <div class="line"></div>
+  </div>
+
+  <div class="secondary-actions">
+    <button class="lair-btn" id="btn-lair">
+      🔒 Mistake Lair <span class="badge" id="lair-count">0</span>
+    </button>
+    <button class="reset-btn" id="btn-reset">Reset Progress</button>
+  </div>
+</section>
+
+<!-- ============ BATTLE SCREEN ============ -->
+<section class="screen battle-screen" id="screen-battle">
+  <div class="battle-header">
+    <div class="dragon-art" id="dragon-art">🐲</div>
+    <h2 class="dragon-name" id="dragon-name">Ember Wyrm</h2>
+    <div class="dragon-tier" id="dragon-tier">Apprentice Tier</div>
+    <div class="hp-bar"><div class="hp-fill dragon-hp-fill" id="dragon-hp"></div></div>
+  </div>
+
+  <div class="challenge-area">
+    <div class="mode-label" id="mode-label">Listen & Spell</div>
+    <div class="challenge-content" id="challenge-content"></div>
+    <div class="challenge-meta" id="challenge-meta"></div>
+
+    <div class="input-row">
+      <input
+        type="text"
+        class="answer-input"
+        id="answer-input"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="cast your spell..."
+      />
+      <button class="cast-btn" id="cast-btn">Cast</button>
+    </div>
+  </div>
+
+  <div class="battle-footer">
+    <div class="player-row">
+      <div class="combo" id="combo-display">⚡ Combo ×<em>0</em></div>
+      <div class="dragon-counter" id="dragon-counter">Dragon I</div>
+    </div>
+    <div class="hp-bar"><div class="hp-fill player-hp-fill" id="player-hp"></div></div>
+    <div class="battle-controls">
+      <button class="flee-btn" id="flee-btn">⟵ Retreat</button>
+    </div>
+  </div>
+</section>
+
+</div> <!-- /#app -->
+
+<!-- Modals -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- Damage flash overlay -->
+<div class="flash" id="flash"></div>
+
+<script>
+// ============ DATA ============
+const WORDS = {
+  easy: [
+    "fire","ice","moon","sun","star","wand","bow","map","rune","hero",
+    "rage","wing","claw","fang","roar","gold","gem","blade","ghost","witch",
+    "frost","ember","mage","spell","king","queen","grim","oath","myth","sky",
+    "magic","shield","dark","light","beast","quest","bone","skull","tomb","cave"
+  ],
+  medium: [
+    "wizard","potion","castle","knight","phoenix","dagger","archer","ranger",
+    "healer","golem","kraken","goblin","troll","hunter","demon","angel","temple",
+    "dungeon","valley","talisman","amulet","warrior","banshee","necro","hydra",
+    "griffin","sphinx","mermaid","fairy","wraith","scroll","oracle","portal",
+    "rumor","frozen","cursed","sacred","mortal","vortex","crystal","elder"
+  ],
+  hard: [
+    "sorcerer","prophecy","twilight","kingdom","mystery","ancient","eternal",
+    "infinite","conquer","victory","courage","destiny","legend","mystic","arcane",
+    "summon","banish","enchant","forbidden","blessed","immortal","champion",
+    "vengeance","whispers","leviathan","behemoth","colossus","apparition",
+    "sanctuary","shimmer","silhouette","twilight","crucible","obsidian",
+    "labyrinth","manuscript","catacomb","monastery","gladiator","alchemy"
+  ],
+  epic: [
+    "incantation","necromancer","transmutation","illumination","conjuration",
+    "divination","evocation","abjuration","enchantment","perseverance",
+    "courageous","treacherous","mysterious","formidable","invincible",
+    "magnificent","extraordinary","annihilation","constellation","apocalypse",
+    "metamorphosis","phantasmagoria","resurrection","cataclysm","prestidigitation"
+  ]
+};
+
+const DRAGONS = [
+  { name: "Ember Wyrm",      art: "🔥", color: "#d6532e", glow: "rgba(214, 83, 46, 0.4)",  tier: "easy",   hp: 80,  label: "Apprentice Tier" },
+  { name: "Frostfang",       art: "❄️", color: "#5b9fbb", glow: "rgba(91, 159, 187, 0.4)", tier: "easy",   hp: 110, label: "Apprentice Tier" },
+  { name: "Stormcaller",     art: "⚡", color: "#a874dc", glow: "rgba(168, 116, 220, 0.4)",tier: "medium", hp: 150, label: "Adept Tier" },
+  { name: "Shadowscale",     art: "🌙", color: "#6b46c1", glow: "rgba(107, 70, 193, 0.4)", tier: "medium", hp: 200, label: "Adept Tier" },
+  { name: "Voidlord",        art: "🐉", color: "#1f1f3a", glow: "rgba(70, 70, 130, 0.5)",  tier: "hard",   hp: 280, label: "Master Tier" },
+  { name: "Eternal Phoenix", art: "🦅", color: "#fbbf24", glow: "rgba(251, 191, 36, 0.5)", tier: "hard",   hp: 380, label: "Master Tier" },
+  { name: "The Ancient One", art: "🐲", color: "#dc2626", glow: "rgba(220, 38, 38, 0.5)",  tier: "epic",   hp: 540, label: "Legendary Tier" }
+];
+
+const MODES = ["listen", "scramble", "fill"];
+
+// ============ STATE ============
+const STATE_KEY = "dragonSpelling_v1";
+
+const defaultState = {
+  accent: "US",
+  difficulty: "mixed",
+  dragonsDefeated: 0,
+  totalWords: 0,
+  bestCombo: 0,
+  mistakeLair: [],   // [{word, streak}]
+  seenWords: []      // for variety
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return { ...defaultState };
+    return { ...defaultState, ...JSON.parse(raw) };
+  } catch { return { ...defaultState }; }
+}
+
+function saveState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
+}
+
+// Battle (in-memory)
+let battle = null;
+
+function newBattle(dragonIdx) {
+  const d = DRAGONS[dragonIdx % DRAGONS.length];
+  const cycle = Math.floor(dragonIdx / DRAGONS.length);
+  const hpScale = 1 + cycle * 0.6;
+  battle = {
+    dragonIdx,
+    dragon: d,
+    dragonHP: Math.round(d.hp * hpScale),
+    dragonMaxHP: Math.round(d.hp * hpScale),
+    playerHP: 100,
+    playerMaxHP: 100,
+    combo: 0,
+    currentWord: null,
+    currentMode: null,
+    challengeData: null,
+    fromLair: false,
+    startTime: 0
+  };
+  document.documentElement.style.setProperty("--dragon", d.color);
+  document.documentElement.style.setProperty("--dragon-glow", d.glow);
+}
+
+// ============ HELPERS ============
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function pickWord() {
+  // 30% chance to pull from mistake lair if any
+  if (state.mistakeLair.length > 0 && Math.random() < 0.3) {
+    return { word: pick(state.mistakeLair).word, fromLair: true };
+  }
+
+  let pool;
+  if (state.difficulty === "mixed") {
+    pool = WORDS[battle.dragon.tier];
+    // 15% chance to bump up a tier for variety in mixed
+    if (Math.random() < 0.15) {
+      const tiers = ["easy","medium","hard","epic"];
+      const cur = tiers.indexOf(battle.dragon.tier);
+      const next = Math.min(cur + 1, 3);
+      pool = WORDS[tiers[next]];
+    }
+  } else {
+    pool = WORDS[state.difficulty];
+  }
+
+  // try not to repeat the very last word
+  let w;
+  for (let i = 0; i < 8; i++) {
+    w = pick(pool);
+    if (!battle.currentWord || w !== battle.currentWord) break;
+  }
+  return { word: w, fromLair: false };
+}
+
+function pickMode(word) {
+  // For very short words (3 letters) avoid fill
+  if (word.length <= 3) return pick(["listen", "scramble"]);
+  return pick(MODES);
+}
+
+function scramble(word) {
+  if (word.length <= 1) return word;
+  let s;
+  let attempts = 0;
+  do {
+    s = word.split("").sort(() => Math.random() - 0.5).join("");
+    attempts++;
+  } while (s === word && attempts < 10);
+  return s;
+}
+
+function makeFillBlanks(word) {
+  const len = word.length;
+  // blank out roughly 1/3 of the letters, never first letter
+  const numBlanks = Math.max(1, Math.min(Math.floor(len / 3), 4));
+  const indices = new Set();
+  let safety = 0;
+  while (indices.size < numBlanks && safety < 50) {
+    safety++;
+    const i = 1 + Math.floor(Math.random() * (len - 1));
+    indices.add(i);
+  }
+  return word.split("").map((c, i) => indices.has(i) ? "_" : c);
+}
+
+// ============ TTS ============
+let voicesReady = false;
+function ensureVoices() {
+  if (voicesReady) return;
+  speechSynthesis.getVoices();
+  voicesReady = true;
+}
+
+function speak(word, accent = state.accent) {
+  ensureVoices();
+  try { speechSynthesis.cancel(); } catch {}
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = accent === "UK" ? "en-GB" : "en-US";
+  u.rate = 0.78;
+  u.pitch = 1;
+  // try matching voice
+  const voices = speechSynthesis.getVoices();
+  const want = accent === "UK" ? "en-GB" : "en-US";
+  const match = voices.find(v => v.lang === want)
+    || voices.find(v => v.lang.startsWith(accent === "UK" ? "en-GB" : "en"));
+  if (match) u.voice = match;
+  speechSynthesis.speak(u);
+}
+
+// ============ RENDER ============
+const $ = id => document.getElementById(id);
+
+function renderTitle() {
+  $("stat-dragons").textContent = state.dragonsDefeated;
+  $("stat-words").textContent = state.totalWords;
+  $("stat-combo").textContent = state.bestCombo;
+  $("lair-count").textContent = state.mistakeLair.length;
+
+  document.querySelectorAll("#toggle-accent .toggle-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.accent === state.accent);
+  });
+  document.querySelectorAll("#toggle-difficulty .toggle-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.diff === state.difficulty);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  if (id === "screen-title") renderTitle();
+}
+
+function renderBattle() {
+  const d = battle.dragon;
+  $("dragon-art").textContent = d.art;
+  $("dragon-name").textContent = d.name;
+  $("dragon-name").style.color = d.color;
+  $("dragon-tier").textContent = d.label;
+  $("dragon-counter").textContent = `Dragon ${romanize(battle.dragonIdx + 1)}`;
+  updateHP();
+  updateCombo();
+}
+
+function romanize(num) {
+  const map = [["X",10],["IX",9],["V",5],["IV",4],["I",1]];
+  let result = ""; let n = num;
+  for (const [r,v] of map) { while (n >= v) { result += r; n -= v; } }
+  return result || String(num);
+}
+
+function updateHP() {
+  $("dragon-hp").style.width = (100 * battle.dragonHP / battle.dragonMaxHP) + "%";
+  $("player-hp").style.width = (100 * battle.playerHP / battle.playerMaxHP) + "%";
+}
+
+function updateCombo() {
+  const el = $("combo-display");
+  el.innerHTML = `⚡ Combo ×<em>${battle.combo}</em>`;
+  el.classList.toggle("zero", battle.combo === 0);
+  el.classList.toggle("big", battle.combo >= 5);
+}
+
+function nextChallenge() {
+  const picked = pickWord();
+  battle.currentWord = picked.word;
+  battle.fromLair = picked.fromLair;
+  battle.currentMode = pickMode(picked.word);
+  battle.startTime = Date.now();
+
+  const modeNames = { listen: "Listen & Spell", scramble: "Unscramble Runes", fill: "Fill the Sigil" };
+  $("mode-label").textContent = modeNames[battle.currentMode];
+
+  const meta = $("challenge-meta");
+  meta.classList.toggle("lair", battle.fromLair);
+  meta.textContent = battle.fromLair
+    ? "Rescued word — spell it true"
+    : `${battle.currentWord.length} letters · ${tierName(battle.currentWord)}`;
+
+  const content = $("challenge-content");
+  content.innerHTML = "";
+
+  if (battle.currentMode === "listen") {
+    const btn = document.createElement("button");
+    btn.className = "speak-btn";
+    btn.innerHTML = `<span class="icon">🔊</span> Hear the Word`;
+    btn.onclick = () => speak(battle.currentWord);
+    content.appendChild(btn);
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "Tap to hear it again — then spell what you hear";
+    content.appendChild(hint);
+    setTimeout(() => speak(battle.currentWord), 280);
+  }
+  else if (battle.currentMode === "scramble") {
+    const scrambled = scramble(battle.currentWord);
+    const wrap = document.createElement("div");
+    wrap.className = "scramble-letters";
+    scrambled.split("").forEach(ch => {
+      const span = document.createElement("span");
+      span.className = "scramble-letter";
+      span.textContent = ch;
+      wrap.appendChild(span);
+    });
+    content.appendChild(wrap);
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "Rearrange these runes into the true word";
+    content.appendChild(hint);
+  }
+  else if (battle.currentMode === "fill") {
+    const blanks = makeFillBlanks(battle.currentWord);
+    const wrap = document.createElement("div");
+    wrap.className = "fill-word";
+    blanks.forEach(ch => {
+      const span = document.createElement("span");
+      span.className = "fill-letter" + (ch === "_" ? " blank" : "");
+      span.textContent = ch === "_" ? "_" : ch;
+      wrap.appendChild(span);
+    });
+    content.appendChild(wrap);
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "Some sigils have faded — restore the word";
+    content.appendChild(hint);
+  }
+
+  const inp = $("answer-input");
+  inp.value = "";
+  inp.classList.remove("correct", "wrong");
+  inp.disabled = false;
+  inp.focus();
+}
+
+function tierName(word) {
+  for (const tier of ["easy","medium","hard","epic"]) {
+    if (WORDS[tier].includes(word)) {
+      return { easy: "Common", medium: "Uncommon", hard: "Rare", epic: "Legendary" }[tier];
+    }
+  }
+  return "Mystery";
+}
+
+// ============ COMBAT ============
+function submitAnswer() {
+  const inp = $("answer-input");
+  const guess = inp.value.trim().toLowerCase();
+  if (!guess || !battle.currentWord) return;
+  inp.disabled = true;
+
+  const correct = guess === battle.currentWord.toLowerCase();
+  if (correct) onCorrect();
+  else onWrong();
+}
+
+function onCorrect() {
+  const inp = $("answer-input");
+  inp.classList.add("correct");
+
+  battle.combo++;
+  if (battle.combo > state.bestCombo) state.bestCombo = battle.combo;
+
+  // damage formula: base 10 + word length + combo bonus, speed crit possible
+  const elapsed = (Date.now() - battle.startTime) / 1000;
+  const speedBonus = elapsed < 5 ? 1.5 : 1;
+  let dmg = Math.round((10 + battle.currentWord.length * 1.5 + battle.combo * 2) * speedBonus);
+  const isCrit = speedBonus > 1 && battle.combo >= 3;
+
+  battle.dragonHP = Math.max(0, battle.dragonHP - dmg);
+
+  // small heal
+  battle.playerHP = Math.min(battle.playerMaxHP, battle.playerHP + 3);
+
+  // mistake lair: handle word streak
+  const lairEntry = state.mistakeLair.find(e => e.word === battle.currentWord);
+  if (lairEntry) {
+    lairEntry.streak++;
+    if (lairEntry.streak >= 3) {
+      state.mistakeLair = state.mistakeLair.filter(e => e.word !== battle.currentWord);
+    }
+  }
+
+  state.totalWords++;
+  saveState();
+
+  flashScreen("fire");
+  showDamage(dmg, isCrit);
+  $("dragon-art").classList.add("hit");
+  setTimeout(() => $("dragon-art").classList.remove("hit"), 400);
+
+  updateHP();
+  updateCombo();
+
+  setTimeout(() => {
+    if (battle.dragonHP <= 0) {
+      onDragonDefeated();
+    } else {
+      nextChallenge();
+    }
+  }, 850);
+}
+
+function onWrong() {
+  const inp = $("answer-input");
+  inp.classList.add("wrong");
+
+  battle.combo = 0;
+  battle.playerHP = Math.max(0, battle.playerHP - 12);
+
+  // add to mistake lair
+  const existing = state.mistakeLair.find(e => e.word === battle.currentWord);
+  if (existing) existing.streak = 0;
+  else state.mistakeLair.push({ word: battle.currentWord, streak: 0 });
+
+  saveState();
+
+  flashScreen("dark");
+  updateHP();
+  updateCombo();
+
+  setTimeout(() => {
+    if (battle.playerHP <= 0) {
+      onDefeat();
+    } else {
+      showCorrection(battle.currentWord);
+    }
+  }, 700);
+}
+
+function showCorrection(word) {
+  showModal({
+    title: "The spell fizzled",
+    body: `The true word was<br><em style="font-family: 'Special Elite', monospace; font-size: 1.5rem; letter-spacing: 0.2em;">${word}</em><br><br>It has been added to the <strong>Mistake Lair</strong>. Spell it true 3 times to free it.`,
+    actions: [
+      { label: "Continue", action: () => { hideModal(); nextChallenge(); } }
+    ]
+  });
+}
+
+function onDragonDefeated() {
+  state.dragonsDefeated++;
+  saveState();
+
+  const cycle = Math.floor(battle.dragonIdx / DRAGONS.length);
+  const isFinalOfCycle = (battle.dragonIdx % DRAGONS.length) === DRAGONS.length - 1;
+
+  showModal({
+    title: "Victory!",
+    body: `${battle.dragon.name} falls before your spell.<br><br>${
+      isFinalOfCycle && cycle === 0
+        ? "<em>You have defeated all seven Ancient Dragons.<br>True Spellweaver title earned.</em><br>The cycle begins anew, with stronger foes…"
+        : "A new dragon stirs in the depths…"
+    }`,
+    actions: [
+      { label: "Onward", action: () => { hideModal(); nextDragon(); } },
+      { label: "Rest", action: () => { hideModal(); showScreen("screen-title"); }, ghost: true }
+    ]
+  });
+}
+
+function onDefeat() {
+  battle.combo = 0;
+  showModal({
+    title: "Defeated…",
+    body: `${battle.dragon.name}'s breath has overcome you.<br><br>The dragon escapes — but your knowledge remains. Try again, brave one.`,
+    actions: [
+      { label: "Try Again", action: () => { hideModal(); newBattle(battle.dragonIdx); renderBattle(); nextChallenge(); } },
+      { label: "Retreat", action: () => { hideModal(); showScreen("screen-title"); }, ghost: true }
+    ]
+  });
+}
+
+function nextDragon() {
+  newBattle(battle.dragonIdx + 1);
+  renderBattle();
+  nextChallenge();
+}
+
+// ============ EFFECTS ============
+function flashScreen(type) {
+  const f = $("flash");
+  f.className = "flash " + type;
+  // re-trigger animation
+  f.style.animation = "none";
+  void f.offsetWidth;
+  f.style.animation = "";
+}
+
+function showDamage(amount, isCrit) {
+  const pop = document.createElement("div");
+  pop.className = "damage-popup" + (isCrit ? " crit" : "");
+  pop.textContent = (isCrit ? "✦ " : "") + "−" + amount + (isCrit ? " ✦" : "");
+  // position around dragon
+  const rect = $("dragon-art").getBoundingClientRect();
+  pop.style.left = (rect.left + rect.width/2) + "px";
+  pop.style.top = (rect.top + rect.height/2) + "px";
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 1300);
+}
+
+// ============ MODAL ============
+function showModal({ title, body, actions }) {
+  const m = $("modal-content");
+  m.innerHTML = `
+    <div class="modal-title">${title}</div>
+    <div class="modal-body">${body}</div>
+    <div class="modal-actions"></div>
+  `;
+  const actionsRoot = m.querySelector(".modal-actions");
+  actions.forEach(a => {
+    const b = document.createElement("button");
+    b.className = "modal-btn" + (a.ghost ? " ghost" : "");
+    b.textContent = a.label;
+    b.onclick = a.action;
+    actionsRoot.appendChild(b);
+  });
+  $("modal-backdrop").classList.add("show");
+}
+
+function hideModal() {
+  $("modal-backdrop").classList.remove("show");
+}
+
+// ============ LAIR VIEW ============
+function showLair() {
+  let bodyHTML = "";
+  if (state.mistakeLair.length === 0) {
+    bodyHTML = `<div class="lair-empty">No words trapped here.<br>The lair is silent and empty.</div>`;
+  } else {
+    bodyHTML = `<div class="lair-list">` +
+      state.mistakeLair.map(e =>
+        `<div class="lair-item">
+          <span>${e.word}</span>
+          <span class="progress">${e.streak} / 3</span>
+        </div>`
+      ).join("") + `</div>`;
+  }
+  showModal({
+    title: "Mistake Lair",
+    body: bodyHTML + `<br><p style="font-size: 0.9rem; color: var(--parchment-dim); font-style: italic;">Trapped words appear during quests. Spell them correctly 3 times in a row to release them.</p>`,
+    actions: [
+      { label: "Close", action: hideModal }
+    ]
+  });
+}
+
+// ============ EVENTS ============
+document.querySelectorAll("#toggle-accent .toggle-btn").forEach(b => {
+  b.onclick = () => { state.accent = b.dataset.accent; saveState(); renderTitle(); };
+});
+document.querySelectorAll("#toggle-difficulty .toggle-btn").forEach(b => {
+  b.onclick = () => { state.difficulty = b.dataset.diff; saveState(); renderTitle(); };
+});
+
+$("btn-begin").onclick = () => {
+  // start at dragon 0 always (could resume in v2)
+  newBattle(0);
+  showScreen("screen-battle");
+  renderBattle();
+  nextChallenge();
+};
+
+$("btn-lair").onclick = showLair;
+
+$("btn-reset").onclick = () => {
+  showModal({
+    title: "Reset all progress?",
+    body: "All defeated dragons, mastered words, and the Mistake Lair will be wiped clean.<br><br>This cannot be undone.",
+    actions: [
+      { label: "Yes, reset", action: () => {
+        state = { ...defaultState };
+        saveState();
+        hideModal();
+        renderTitle();
+      }},
+      { label: "Cancel", action: hideModal, ghost: true }
+    ]
+  });
+};
+
+$("cast-btn").onclick = submitAnswer;
+$("answer-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); submitAnswer(); }
+});
+
+$("flee-btn").onclick = () => {
+  showModal({
+    title: "Retreat from battle?",
+    body: "Your progress in this battle will be lost, but the dragon will remember…",
+    actions: [
+      { label: "Retreat", action: () => { hideModal(); showScreen("screen-title"); }},
+      { label: "Stay", action: hideModal, ghost: true }
+    ]
+  });
+};
+
+// preload voices (some browsers populate async)
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = () => { voicesReady = true; };
+}
+
+// ============ INIT ============
+showScreen("screen-title");
+renderTitle();
+</script>
+</body>
+</html>
